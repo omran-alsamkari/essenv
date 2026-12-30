@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect x="0" y="0" width="1024" height="1024" rx="230" fill="#121212"/>
+  <rect x="4" y="4" width="1016" height="1016" rx="226" fill="none" stroke="#2A2A2A" stroke-width="8"/>
+  <g transform="translate(192 192) scale(6.4)">
+    <polygon points="31.78,11.1 40.68,28.9 59.32,28.9 68.22,11.1" fill="#A7F3D0"/>
+    <polygon points="41.78,31.1 50,47.54 58.22,31.1" fill="#D1FAE5"/>
+    <polygon points="70.3,11.86 61.34,29.78 70.22,38.66 88.14,29.7" fill="#6EE7B7"/>
+    <polygon points="60.3,31.86 52.46,47.54 68.14,39.7" fill="#A7F3D0"/>
+    <polygon points="88.9,31.78 71.1,40.68 71.1,59.32 88.9,68.22" fill="#10B981"/>
+    <polygon points="68.9,41.78 52.46,50 68.9,58.22" fill="#34D399"/>
+    <polygon points="88.14,70.3 70.22,61.34 61.34,70.22 70.3,88.14" fill="#059669"/>
+    <polygon points="68.14,60.3 52.46,52.46 60.3,68.14" fill="#10B981"/>
+    <polygon points="68.22,88.9 59.32,71.1 40.68,71.1 31.78,88.9" fill="#047857"/>
+    <polygon points="58.22,68.9 50,52.46 41.78,68.9" fill="#10B981"/>
+    <polygon points="29.7,88.14 38.66,70.22 29.78,61.34 11.86,70.3" fill="#065F46"/>
+    <polygon points="39.7,68.14 47.54,52.46 31.86,60.3" fill="#059669"/>
+    <polygon points="11.1,68.22 28.9,59.32 28.9,40.68 11.1,31.78" fill="#059669"/>
+    <polygon points="31.1,58.22 47.54,50 31.1,41.78" fill="#10B981"/>
+    <polygon points="11.86,29.7 29.78,38.66 38.66,29.78 29.7,11.86" fill="#34D399"/>
+    <polygon points="31.86,39.7 47.54,47.54 39.7,31.86" fill="#6EE7B7"/>
+  </g>
+</svg>

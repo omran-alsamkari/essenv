@@ -1,0 +1,104 @@
+name: Release
+
+# Push a tag like v0.1.0-beta.1 (it must match package.json's version). A tag with a hyphen
+# (v0.1.0-beta.1, v0.2.0-rc.1) is published as a pre-release; v0.1.0 as the latest release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # create the release
+  id-token: write # build provenance
+  attestations: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches package.json
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          package=$(node -p "require('./package.json').version")
+          if [ "$version" != "$package" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json's version $package"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        working-directory: src-tauri
+        run: |
+          npm run build --prefix ..
+          cargo test --lib --locked
+
+      # The exe only (no MSI / NSIS installers): Essenv is portable, its data lives in
+      # %LOCALAPPDATA%\Essenv.
+      - name: Build essenv.exe
+        run: npx tauri build --no-bundle
+
+      # The exe keeps its name inside the zip: start with Windows recognises its Run value by it.
+      - name: Package
+        shell: pwsh
+        run: |
+          $name = "Essenv-$env:VERSION-windows-x64-portable.zip"
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item src-tauri/target/release/essenv.exe out/
+          Copy-Item LICENSE out/
+          Compress-Archive -Path out/* -DestinationPath $name
+          $hash = (Get-FileHash $name -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name" | Out-File -Encoding ascii SHA256SUMS.txt
+          "ASSET=$name" >> $env:GITHUB_ENV
+          "SHA256=$hash" >> $env:GITHUB_ENV
+
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ env.ASSET }}
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          stage="release"
+          if [[ "$VERSION" == *-* ]]; then
+            prerelease="--prerelease"
+            stage="pre-release (beta): expect rough edges, and please report what breaks"
+          fi
+          cat > notes.md <<EOF
+          Essenv $VERSION, a $stage.
+
+          ### Download
+
+          **$ASSET**: unzip it anywhere and run \`essenv.exe\`. No installer and no admin rights are needed; Essenv keeps its data in \`%LOCALAPPDATA%\\Essenv\`.
+
+          Windows 10 or 11 (x64) with WebView2 (built into Windows 11 and current Windows 10).
+
+          > The exe is not code-signed yet, so Windows SmartScreen may warn on the first start: choose **More info**, then **Run anyway**.
+
+          ### Verify
+
+          SHA-256: \`$SHA256\`
+
+          The build provenance can be checked with \`gh attestation verify $ASSET --repo $GITHUB_REPOSITORY\`.
+          EOF
+          sed -i 's/^          //' notes.md
+          gh release create "$GITHUB_REF_NAME" "$ASSET" SHA256SUMS.txt \
+            --title "Essenv $VERSION" --notes-file notes.md $prerelease
